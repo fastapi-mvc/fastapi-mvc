@@ -118,7 +118,9 @@ def run_shell(
         venv_path = f"{env['VIRTUAL_ENV']}/bin"
         del env["VIRTUAL_ENV"]
 
-        env["PATH"] = env["PATH"].replace(venv_path, "").strip(":")
+        env["PATH"] = os.pathsep.join(
+            entry for entry in env["PATH"].split(os.pathsep) if entry != venv_path
+        )
 
     try:
         process = subprocess.run(
