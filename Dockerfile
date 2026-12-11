@@ -1,6 +1,19 @@
 # This digest SHA points to python:3.13-slim-trixie tag
-FROM python@sha256:3de9a8d7aedbb7984dc18f2dff178a7850f16c1ae7c34ba9d7ecc23d0755e35f AS builder
+FROM python@sha256:3de9a8d7aedbb7984dc18f2dff178a7850f16c1ae7c34ba9d7ecc23d0755e35f AS runtime
 LABEL maintainer="Radosław Szamszur, radoslawszamszur@gmail.com"
+
+# Configure Debian snapshot archive
+RUN echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20260206 trixie main" > /etc/apt/sources.list && \
+    echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20260206 trixie-security main" >> /etc/apt/sources.list && \
+    echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20260206 trixie-updates main" >> /etc/apt/sources.list
+
+RUN apt-get update && \
+    apt-get install --no-install-recommends -y git && \
+    rm -rf /var/lib/apt/lists/* && \
+    groupadd --gid 65532 nonroot && \
+    useradd --uid 65532 --gid nonroot --create-home nonroot
+
+FROM runtime AS builder
 
 # Configure environment variables
 ENV PYTHONUNBUFFERED=1 \
@@ -19,27 +32,15 @@ ENV PYTHONUNBUFFERED=1 \
 
 ENV PATH="${UV_INSTALL_DIR}:${UV_PROJECT_ENVIRONMENT}/bin:${PATH}"
 
-# Configure Debian snapshot archive
-RUN echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20260206 trixie main" > /etc/apt/sources.list && \
-    echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian-security/20260206 trixie-security main" >> /etc/apt/sources.list && \
-    echo "deb [check-valid-until=no] http://snapshot.debian.org/archive/debian/20260206 trixie-updates main" >> /etc/apt/sources.list
-
 # Install build tools and dependencies
 RUN apt-get update && \
-    apt-get install --no-install-recommends -y curl build-essential git
+    apt-get install --no-install-recommends -y curl build-essential
 
 COPY . $WORKDIR
 WORKDIR $WORKDIR
 RUN make install
 
-# Override virtualenv Python symlink to Python path in gcr.io/distroless/python3 image
-RUN ln -fns /usr/bin/python $UV_PROJECT_ENVIRONMENT/bin/python
-
-# Use distroless Python3 image, locked to digest SHA in order to have deterministic Python version - 3.13.5.
-# For the time being, gcr.io/distroless/python3 doesn't have any tags to particular minor version.
-# This digest SHA points to python3:nonroot
-FROM gcr.io/distroless/python3@sha256:e8c7ab4451b52873053d716496be1b88db8cc82370600fbaf1ddafd7c67da6da
-LABEL maintainer="Radosław Szamszur, radoslawszamszur@gmail.com"
+FROM runtime
 
 ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
