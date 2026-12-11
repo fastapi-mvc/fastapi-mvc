@@ -46,3 +46,20 @@ class TestLoadGenerators:
         assert sorted(generators.keys()) == sorted(
             ["controller", "foobar", "generator", "my-controller", "script"]
         )
+
+    def test_should_skip_standalone_modules_in_custom_path(
+        self, monkeypatch, fake_project_with_generators, tmp_path
+    ):
+        # given
+        monkeypatch.chdir(tmp_path)
+        generators_dir = fake_project_with_generators["generators_dir"]
+        monkeypatch.setenv("FMVC_PATH", str(generators_dir))
+        (generators_dir / "helper.py").write_text("pass\n")
+
+        # when
+        generators = load_generators()
+
+        # then
+        assert sorted(generators) == [
+            "controller", "foobar", "generator", "my-controller", "script"
+        ]

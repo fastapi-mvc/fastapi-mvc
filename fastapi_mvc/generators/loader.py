@@ -45,6 +45,9 @@ def load_generators() -> Dict[str, click.Command]:
             paths.append(p)
 
     for item in pkgutil.iter_modules(paths):
+        if not item.ispkg:
+            continue
+
         m_path = os.path.join(
             item.module_finder.path,  # type: ignore
             item.name,
