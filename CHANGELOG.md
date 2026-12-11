@@ -2,6 +2,12 @@
 
 This file documents changes to [fastapi-mvc](https://github.com/fastapi-mvc/fastapi-mvc). The release numbering uses [semantic versioning](http://semver.org).
 
+## Unreleased
+
+### Fixed
+
+* Preserve unrelated PATH entries when running commands from an active virtualenv.
+
 ## 0.29.0 (11.02.2026)
 
 ### Features

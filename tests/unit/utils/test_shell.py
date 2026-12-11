@@ -169,7 +169,14 @@ class TestRunShell:
             {
                 "PATH": "/home/foobar/.local/bin:/usr/local/bin:/usr/local/sbin:/usr/bin:/usr/sbin"
             },
-        )
+        ),
+        (
+            {
+                "VIRTUAL_ENV": "/work/.venv",
+                "PATH": "/usr/bin:/work/.venv/bin:/work/.venv/bin-tools:/bin",
+            },
+            {"PATH": "/usr/bin:/work/.venv/bin-tools:/bin"},
+        ),
     ])
     @mock.patch("fastapi_mvc.utils.shell.subprocess.run")
     def test_should_remove_venv_from_path_if_activated(self, run_mock, env, expected):
