@@ -97,7 +97,7 @@ Dockerfile with K8s and cloud in mind
 
 Container image features:
 
-* Based on distroless image
+* Based on the slim Python image
 * Run as PID 1 (with child processes)
 * Utilizes multi-stage build for smallest size possible, also this results in having only necessary libraries/dependencies/tools in outcome container image.
 * DigestSHA - immutable identifier instead of tags, for better reproducibility and security.
